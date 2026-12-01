@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#fff7f3">
+<title>A Little Letter For You ♡</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Caveat:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --pink: #f5c6d4;
+  --dark-pink: #d98da9;
+  --paper: #fffdf7;
+  --ink: #66515b;
+  --muted: #a78b96;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  min-height: 100vh;
+  padding: 48px 20px 30px;
+  overflow-x: hidden;
+  color: var(--ink);
+  font-family: 'DM Sans', sans-serif;
+  background:
+    radial-gradient(circle at 15% 15%, #ffe5ec 0, transparent 34%),
+    radial-gradient(circle at 85% 80%, #fce4ec 0, transparent 36%),
+    #fff7f3;
+}
+.decor {
+  position: fixed; z-index: 0; pointer-events: none; opacity: .48;
+  animation: float 5s ease-in-out infinite;
+}
+.decor:nth-of-type(1) { top: 12%; left: 9%; font-size: 30px; }
+.decor:nth-of-type(2) { top: 22%; right: 11%; font-size: 23px; animation-delay: 1s; }
+.decor:nth-of-type(3) { bottom: 15%; left: 14%; font-size: 25px; animation-delay: 2s; }
+.decor:nth-of-type(4) { bottom: 19%; right: 10%; font-size: 30px; animation-delay: 1.5s; }
+@keyframes float { 0%,100% { transform: translateY(0) rotate(-5deg); } 50% { transform: translateY(-15px) rotate(8deg); } }
+.container {
+  position: relative; z-index: 1;
+  width: min(100%, 900px); margin: 0 auto;
+  display: flex; flex-direction: column; align-items: center;
+  text-align: center;
+}
+.heading { margin-bottom: 34px; animation: fadeIn 1.2s ease both; }
+.heading .small {
+  margin-bottom: 12px; color: var(--dark-pink);
+  font-size: 12px; letter-spacing: 4px; text-transform: uppercase;
+}
+.heading h1 {
+  color: #9d667b; font: 500 clamp(34px, 6vw, 52px)/1.15 'Playfair Display', serif;
+}
+.heading p { margin-top: 12px; color: var(--muted); font-size: 14px; }
+.scene { position: relative; width: 320px; height: 225px; flex: 0 0 auto; perspective: 1000px; }
+.envelope {
+  position: absolute; left: 0; bottom: 10px; width: 100%; height: 185px;
+  background: #eeb7c9; border-radius: 8px;
+  box-shadow: 0 15px 35px #c88da533; z-index: 3;
+}
+.envelope::before {
+  content: ''; position: absolute; inset: 0; border-radius: 8px;
+  background: #f5c9d7; clip-path: polygon(0 0, 50% 55%, 100% 0); z-index: 4;
+}
+.envelope-front {
+  position: absolute; inset: 0; border-radius: 8px; background: #e9aabd;
+  clip-path: polygon(0 100%, 0 0, 50% 57%, 100% 0, 100% 100%); z-index: 5;
+}
+.flap {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  background: #f8d4df; clip-path: polygon(0 0, 100% 0, 50% 60%);
+  transform-origin: top; transition: transform 1s cubic-bezier(.2,.8,.2,1);
+  z-index: 6; backface-visibility: hidden;
+}
+.seal {
+  position: absolute; left: 50%; top: 48%; transform: translate(-50%,-50%);
+  z-index: 7; width: 38px; height: 38px; border-radius: 50%;
+  display: grid; place-items: center; color: white; background: #c87998;
+  font-size: 19px; box-shadow: 0 3px 8px #a65c7b55;
+  transition: opacity .4s, transform .4s;
+}
+/* The letter is a separate, wide panel so it never gets trapped inside the small envelope. */
+.letter {
+  width: min(100%, 780px); max-height: 0; margin: -4px auto 0;
+  padding: 0 48px; overflow: hidden; opacity: 0;
+  background: var(--paper); border-radius: 10px;
+  text-align: left; box-shadow: 0 12px 38px #a77d8b22;
+  transition: max-height 1s ease, opacity .7s ease, padding .7s ease, margin .7s ease;
+}
+.letter-content { opacity: 0; transition: opacity .7s ease; }
+.letter h2 {
+  margin-bottom: 24px; color: #b2768d; text-align: center;
+  font: 500 28px/1.3 'Playfair Display', serif;
+}
+.letter p { color: #68555c; font-size: 15px; line-height: 2; white-space: pre-wrap; overflow-wrap: anywhere; }
+.signature {
+  margin-top: 26px; text-align: right; color: #bb7a96;
+  font: 600 27px/1.3 'Caveat', cursive;
+  opacity: 0; transition: opacity .5s ease;
+}
+.signature.visible { opacity: 1; }
+.scene.open .flap { transform: rotateX(180deg); z-index: 1; }
+.scene.open .seal { opacity: 0; transform: translate(-50%,-50%) scale(.4); }
+.scene.open .envelope-front { z-index: 4; }
+.scene.open + .letter {
+  max-height: min(75vh, 900px); margin: 8px auto 0;
+  padding: 38px 48px; opacity: 1; overflow-y: auto;
+}
+.scene.open + .letter .letter-content { opacity: 1; transition-delay: .65s; }
+.controls { margin-top: 28px; display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; }
+button {
+  border: 0; padding: 14px 27px; border-radius: 50px;
+  font: 600 14px 'DM Sans', sans-serif; cursor: pointer; transition: .25s ease;
+}
+button:focus-visible { outline: 3px solid #b2768d; outline-offset: 3px; }
+.primary-btn { color: white; background: #d98da9; box-shadow: 0 6px 15px #d98da944; }
+.primary-btn:hover:not(:disabled) { background: #c77c99; transform: translateY(-3px); box-shadow: 0 9px 20px #d98da955; }
+.primary-btn:disabled { cursor: default; opacity: .72; }
+.secondary-btn { color: #ad7189; background: #fff; border: 1px solid #f0d2dd; }
+.secondary-btn:hover { background: #fff0f5; transform: translateY(-2px); }
+.cursor { display: inline-block; width: 2px; height: 15px; margin-left: 2px; background: #d98da9; vertical-align: middle; animation: blink .7s infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+.footer { margin-top: 28px; color: #c69aaa; font-size: 10px; letter-spacing: 3px; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+@media (max-width: 600px) {
+  body { padding: 34px 14px 26px; }
+  .heading { margin-bottom: 25px; }
+  .heading .small { font-size: 10px; letter-spacing: 3px; }
+  .scene { transform: scale(.88); transform-origin: top center; margin-bottom: -25px; }
+  .scene.open + .letter { padding: 28px 22px; max-height: 75vh; }
+  .letter h2 { font-size: 24px; margin-bottom: 20px; }
+  .letter p { font-size: 13px; line-height: 1.9; }
+  .signature { font-size: 25px; }
+  .controls { margin-top: 22px; }
+  .decor:nth-of-type(1) { left: 3%; }
+  .decor:nth-of-type(2) { right: 4%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; }
+}
+</style>
+</head>
+<body>
+<div class="decor" aria-hidden="true">♡</div>
+<div class="decor" aria-hidden="true">✿</div>
+<div class="decor" aria-hidden="true">✧</div>
+<div class="decor" aria-hidden="true">♡</div>
+
+<main class="container">
+  <header class="heading">
+    <div class="small">A little something for you</div>
+    <h1>Happy Birthday !</h1>
+    <p>A little letter just for you.</p>
+  </header>
+
+  <div class="scene" id="scene" aria-label="A sealed pink envelope">
+    <div class="envelope">
+      <div class="flap"></div>
+      <div class="envelope-front"></div>
+      <div class="seal" aria-hidden="true">♡</div>
+    </div>
+  </div>
+
+  <article class="letter" id="letter" aria-label="Birthday letter" aria-live="polite">
+    <div class="letter-content">
+      <h2>Dear Madam OA.</h2>
+      <p id="typedText"></p>
+      <div class="signature" id="signature">Kenzie</div>
+    </div>
+  </article>
+
+  <div class="controls">
+    <button class="primary-btn" id="openBtn" type="button">Open your letter ♡</button>
+    <button class="secondary-btn" id="replayBtn" type="button">↻ Read again</button>
+  </div>
+  <footer class="footer">MADE WITH PUYAT, FOR MA SIS</footer>
+</main>
+
+<script>
+// ====================================
+// YOUR BIRTHDAY GREETING
+// Edit the message between the backticks.
+// Keep the opening and closing backticks.
+// ====================================
+const DEFAULT_MESSAGE = `HAPPY BIRTHDAY!
+
+HAPPY BIRTHDAY KYNAAAAA!
+
+Happy birthday to the first person who told me I was nice and genuinely never lost who they truly are as a person.
+
+You have grown to be someone who stands on their own and is even capable of raising others, and in my case, you have been a wonderful friend and sister who has helped me be who I am now.
+
+Seriously, I'm gonna open a printer company named Sun and Moon when I'm filthy rich and bored.
+
+Despite how many times you've been beaten to shit by idiots around you, I am in awe of your tenacity, and even more so your kindness. I was wonderfully reminded of this a year ago, when we were classmates once more. Your humility never blinds you from recognizing when you need help, even when facing a challenging task you want to partake in. You still throw your hat into the ring, willing to stand alongside other big names in a field where they should technically have the advantage.
+
+Despite that, you are and have become above them.
+
+Many mistakes have fallen before you, yet you let them not define who you are.
+
+Lose not the spark that has lit the flame of so many others in the lower years and to many of your friends, but forget not to let that spark reignite the passion in your heart to love yourself as well.
+
+Despite how horrible your past was to you, you are an inspiration to many, so once again:
+
+Happy birthday, Jeanelle Kyna Camaya, the only person who I know can stay on call with me for an entire hour and a half tryna get me to calm down because I relapsed.
+
+May the day and all following events be blessed by the Lord, and may the winds blow ever in your favor.
+
+-hugs and more hugs, Kenzo or ChatGPT 6.2`;
+
+// Typing speed in milliseconds per character.
+const TYPE_SPEED = 25;
+
+const scene = document.getElementById('scene');
+const typedText = document.getElementById('typedText');
+const signature = document.getElementById('signature');
+const openBtn = document.getElementById('openBtn');
+const replayBtn = document.getElementById('replayBtn');
+
+let typingTimer = null;
+let isOpen = false;
+
+function typeMessage() {
+  clearTimeout(typingTimer);
+  typedText.textContent = '';
+  signature.classList.remove('visible');
+
+  let index = 0;
+  const cursor = document.createElement('span');
+  cursor.className = 'cursor';
+  cursor.setAttribute('aria-hidden', 'true');
+  typedText.appendChild(cursor);
+
+  function typeNextCharacter() {
+    if (index < DEFAULT_MESSAGE.length) {
+      cursor.before(document.createTextNode(DEFAULT_MESSAGE.charAt(index)));
+      index++;
+      typingTimer = setTimeout(typeNextCharacter, TYPE_SPEED);
+    } else {
+      cursor.remove();
+      signature.classList.add('visible');
+    }
+  }
+  typeNextCharacter();
+}
+
+function openLetter() {
+  if (isOpen) return;
+  isOpen = true;
+  scene.classList.add('open');
+  openBtn.textContent = 'Letter opened ♡';
+  openBtn.disabled = true;
+  // Wait for the envelope and letter reveal before starting the typewriter.
+  typingTimer = setTimeout(typeMessage, 1500);
+}
+
+function replayLetter() {
+  if (!isOpen) {
+    openLetter();
+    return;
+  }
+  typeMessage();
+}
+
+openBtn.addEventListener('click', openLetter);
+replayBtn.addEventListener('click', replayLetter);
+</script>
+</body>
+</html>
